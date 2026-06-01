@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaw Workflow</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f0f;--surface:#1a1a1a;--s2:#222;--border:rgba(255,255,255,0.08);--text:#e8e6e3;--muted:#888884;--faint:#555551;--a1:#00b4d8;--a2:#7c3aed;--a3:#059669;--a4:#d97706;--red:#e11d48;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Satoshi',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 20px 60px;}
+.header{text-align:center;margin-bottom:36px;}
+.header h1{font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-.02em;margin-bottom:8px;}
+.header p{color:var(--muted);font-size:.9rem;max-width:560px;margin:0 auto;line-height:1.6;}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:30px;}
+.li{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);padding:4px 13px;border-radius:999px;font-size:.76rem;font-weight:500;}
+.dot{width:8px;height:8px;border-radius:50%;}
+.infra{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;}
+.ip{background:var(--surface);border:1px solid rgba(71,85,105,.4);border-radius:10px;padding:9px 14px;font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:9px;line-height:1.4;}
+.ip .ic{font-size:1rem;}
+.ip strong{color:var(--text);font-weight:600;display:block;}
+.flow{max-width:820px;margin:0 auto;display:flex;flex-direction:column;align-items:center;}
+.trigger-badge{background:var(--s2);border:1px dashed rgba(255,255,255,.14);border-radius:8px;padding:5px 16px;font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;}
+.conn{display:flex;flex-direction:column;align-items:center;width:100%;position:relative;}
+.cl{width:2px;height:26px;}
+.ca{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;margin-top:-1px;}
+.clabel{position:absolute;right:calc(50% + 12px);top:50%;transform:translateY(-50%);font-size:.68rem;color:var(--faint);white-space:nowrap;background:var(--bg);padding:2px 7px;border-radius:4px;border:1px solid var(--border);}
+.card{border-radius:14px;border:1px solid var(--border);background:var(--surface);padding:18px 20px;width:100%;max-width:720px;transition:box-shadow .2s;}
+.card:hover{box-shadow:0 0 26px var(--glow);}
+.card.a1{--ac:var(--a1);--glow:rgba(0,180,216,.14);border-color:rgba(0,180,216,.2);}
+.card.a2{--ac:var(--a2);--glow:rgba(124,58,237,.14);border-color:rgba(124,58,237,.2);}
+.card.a3{--ac:var(--a3);--glow:rgba(5,150,105,.14);border-color:rgba(5,150,105,.2);}
+.card.a4{--ac:var(--a4);--glow:rgba(217,119,6,.14);border-color:rgba(217,119,6,.2);}
+.ch{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.badge{background:var(--ac);color:#000;font-size:.66rem;font-weight:700;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;}
+.ctitle{font-size:.95rem;font-weight:700;}
+.ctrig{margin-left:auto;font-size:.68rem;color:var(--faint);background:var(--s2);border:1px solid var(--border);padding:2px 9px;border-radius:999px;white-space:nowrap;}
+.steps{display:flex;flex-direction:column;}
+.step{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);}
+.step:last-child{border-bottom:none;}
+.snum{width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:var(--ac);flex-shrink:0;margin-top:2px;}
+.slabel{font-size:.82rem;font-weight:600;margin-bottom:2px;}
+.sdesc{font-size:.75rem;color:var(--muted);line-height:1.5;}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px;padding-top:11px;border-top:1px solid var(--border);}
+.tp{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:6px;padding:2px 8px;font-size:.68rem;color:var(--muted);}
+.tp.hl{border-color:var(--ac);color:var(--ac);background:transparent;}
+.out{display:flex;align-items:center;gap:7px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);font-size:.75rem;flex-wrap:wrap;}
+.out-l{color:var(--faint);}
+.out-t{color:var(--ac);font-weight:600;background:rgba(255,255,255,.02);border:1px solid var(--ac);padding:2px 9px;border-radius:6px;opacity:.85;}
+.manual{background:rgba(225,29,72,.05);border:1px dashed rgba(225,29,72,.36);border-radius:12px;padding:13px 17px;width:100%;max-width:720px;display:flex;align-items:flex-start;gap:13px;}
+.mic{width:32px;height:32px;background:rgba(225,29,72,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;margin-top:2px;}
+.mt{font-size:.82rem;font-weight:700;color:#f87171;margin-bottom:3px;}
+.md{font-size:.74rem;color:var(--muted);line-height:1.55;}
+.wk{background:rgba(217,119,6,.07);border:1px dashed rgba(217,119,6,.36);border-radius:8px;padding:4px 15px;font-size:.72rem;font-weight:600;color:#fbbf24;letter-spacing:.03em;}
+footer{text-align:center;margin-top:44px;color:var(--faint);font-size:.74rem;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>OpenClaw Agent Workflow</h1>
+  <p>End-to-end system &mdash; social media scraping to performance analytics &mdash; AWS EC2 + Gemma 4 + Venn AI MCP</p>
+</div>
+<div class="legend">
+  <div class="li"><div class="dot" style="background:#00b4d8"></div>Agent 1 &middot; Researcher</div>
+  <div class="li"><div class="dot" style="background:#7c3aed"></div>Agent 2 &middot; Content Maker</div>
+  <div class="li"><div class="dot" style="background:#059669"></div>Agent 3 &middot; Scheduler</div>
+  <div class="li"><div class="dot" style="background:#d97706"></div>Agent 4 &middot; Evaluator</div>
+  <div class="li"><div class="dot" style="background:#e11d48"></div>Manual Gate</div>
+</div>
+<div class="infra">
+  <div class="ip"><span class="ic">&#9881;&#65039;</span><div><strong>OpenClaw</strong>AWS EC2 t2.micro (free tier)</div></div>
+  <div class="ip"><span class="ic">&#129504;</span><div><strong>Gemma 4</strong>Ollama Cloud endpoint</div></div>
+  <div class="ip"><span class="ic">&#128196;</span><div><strong>Google Sheets + Drive</strong>Venn AI MCP via OAuth</div></div>
+  <div class="ip"><span class="ic">&#128241;</span><div><strong>Meta Graph API</strong>Instagram Reels posting</div></div>
+</div>
+<div class="flow">
+  <div class="trigger-badge">&#9200; Trigger: Every 24 Hours</div>
+  <div class="conn"><div class="cl" style="background:rgba(0,180,216,.4)"></div><div class="ca" style="border-top:7px solid #00b4d8"></div></div>
+  <div class="card a1">
+    <div class="ch"><div class="badge">Agent 1</div><div class="ctitle">&#128269; Researcher</div><div class="ctrig">Heartbeat &middot; 1440 min</div></div>
+    <div class="steps">
+      <div class="step"><div class="snum">1</div><div><div class="slabel">Scrape Instagram &amp; TikTok</div><div class="sdesc">Hit Apify Instagram + TikTok Scraper APIs &mdash; hashtags #AI #LLM #ArtificialIntelligence. Fetch last 24h posts: caption, likes, views, shares, comments, video URL.</div></div></div>
+      <div class="step"><div class="snum">2</div><div><div class="slabel">Score &amp; Rank Posts</div><div class="sdesc">engagement_score = (likes&times;1) + (comments&times;2) + (shares&times;3) + (views&times;0.1). Select TOP 3 posts from combined Instagram + TikTok results.</div></div></div>
+      <div class="step"><div class="snum">3</div><div><div class="slabel">Download Videos via yt-dlp</div><div class="sdesc">For each top-3 post with video URL, run yt-dlp via shell tool &rarr; save .mp4 to ~/workspace/videos/. Supports Instagram Reels &amp; TikTok natively.</div></div></div>
+      <div class="step"><div class="snum">4</div><div><div class="slabel">Upload Videos to Google Drive</div><div class="sdesc">Upload .mp4 files to shared Drive folder via Venn AI MCP (upload_file). Store returned Drive URL for use by Agent 2 and Agent 3.</div></div></div>
+      <div class="step"><div class="snum">5</div><div><div class="slabel">Write to News Items Sheet</div><div class="sdesc">Insert row via Venn MCP: title, source_url, platform, raw_content, video_drive_url, scraped_at, rank (1/2/3).</div></div></div>
+    </div>
+    <div class="tools"><span class="tp hl">Apify Instagram</span><span class="tp hl">Apify TikTok</span><span class="tp hl">yt-dlp (shell)</span><span class="tp">Venn MCP &middot; upload_file</span><span class="tp">Venn MCP &middot; create_row</span></div>
+    <div class="out"><span class="out-l">Output &rarr;</span><span class="out-t">&#128240; News Items</span><span class="out-l">+</span><span class="out-t">&#128193; Drive videos</span></div>
+  </div>
+  <div class="conn"><div class="cl" style="background:linear-gradient(to bottom,#00b4d8,#7c3aed)"></div><div class="clabel">auto-chain &rarr; dependsOn: researcher</div><div class="ca" style="border-top:7px solid #7c3aed"></div></div>
+  <div class="card a2">
+    <div class="ch"><div class="badge">Agent 2</div><div class="ctitle">&#9997;&#65039; Content Maker</div><div class="ctrig">Chained after Agent 1</div></div>
+    <div class="steps">
+      <div class="step"><div class="snum">1</div><div><div class="slabel">Read Today's News from Sheets</div><div class="sdesc">Query "News Items" via Venn MCP read_rows &rarr; filter today's date, rank = 1/2/3. Pull title, raw_content, source_url per item.</div></div></div>
+      <div class="step"><div class="snum">2</div><div><div class="slabel">Generate Content via Gemma 4</div><div class="sdesc">Prompt Gemma 4 (Ollama Cloud): 2 hooks (max 15 kata, loss aversion/fear/cognitive dissonance), body caption (gue/lo, max 2100 chars, no dash/hyphen), CTA @unlockai.id, Source link. Output as JSON.</div></div></div>
+      <div class="step"><div class="snum">3</div><div><div class="slabel">Validate Output</div><div class="sdesc">Count caption characters (&le; 2100). Check no dash/hyphen present. If validation fails &rarr; re-prompt Gemma 4 automatically with correction instruction.</div></div></div>
+      <div class="step"><div class="snum">4</div><div><div class="slabel">Write to Content Drafts Sheet</div><div class="sdesc">Insert via Venn MCP: news_id, hook_1, hook_2, caption_body, char_count, created_at. Set status = "draft".</div></div></div>
+    </div>
+    <div class="tools"><span class="tp">Venn MCP &middot; read_rows</span><span class="tp hl">Gemma 4 via Ollama Cloud</span><span class="tp">Venn MCP &middot; create_row</span></div>
+    <div class="out"><span class="out-l">Output &rarr;</span><span class="out-t">&#9997;&#65039; Content Drafts (status: draft)</span></div>
+  </div>
+  <div class="conn"><div class="cl" style="background:linear-gradient(to bottom,#7c3aed,#e11d48)"></div><div class="ca" style="border-top:7px solid #e11d48"></div></div>
+  <div class="manual">
+    <div class="mic">&#128100;</div>
+    <div>
+      <div class="mt">&#9940; MANUAL GATE &mdash; Human Approval Required</div>
+      <div class="md">Open Google Sheets "Content Drafts" &rarr; Review hook_1 / hook_2 / caption_body &rarr; Copy preferred hook to <strong style="color:#fca5a5">final_hook</strong> column &rarr; Change status <strong style="color:#fca5a5">"draft"</strong> &rarr; <strong style="color:#86efac">"approved"</strong>. Also manually edit video in your editor &amp; re-upload final version to Drive before approving.</div>
+    </div>
+  </div>
+  <div class="conn"><div class="cl" style="background:linear-gradient(to bottom,#e11d48,#059669)"></div><div class="clabel">Agent 3 polls every 60 min</div><div class="ca" style="border-top:7px solid #059669"></div></div>
+  <div class="card a3">
+    <div class="ch"><div class="badge">Agent 3</div><div class="ctitle">&#128197; Scheduler</div><div class="ctrig">Poll &middot; every 60 min</div></div>
+    <div class="steps">
+      <div class="step"><div class="snum">1</div><div><div class="slabel">Detect Approved Drafts</div><div class="sdesc">Query "Content Drafts" via Venn MCP &rarr; filter status = "approved". If none found, skip and wait for next 60-min poll cycle.</div></div></div>
+      <div class="step"><div class="snum">2</div><div><div class="slabel">Prepare Post Content</div><div class="sdesc">Fetch final_hook + caption_body from Sheets row. Get edited video Drive URL &rarr; download to EC2 /tmp via shell tool.</div></div></div>
+      <div class="step"><div class="snum">3</div><div><div class="slabel">Post to Instagram Reels</div><div class="sdesc">POST to Meta Graph API /media with video_url + caption. Then POST to /media_publish with creation_id. Capture post_id from API response.</div></div></div>
+      <div class="step"><div class="snum">4</div><div><div class="slabel">Update Both Sheets</div><div class="sdesc">Write to "Schedule": content_id, posted_at, platform="instagram", post_id, status="posted". Update Content Drafts row &rarr; status="posted".</div></div></div>
+    </div>
+    <div class="tools"><span class="tp">Venn MCP &middot; read_rows</span><span class="tp hl">Meta Graph API (shell)</span><span class="tp">Venn MCP &middot; create_row</span><span class="tp">Venn MCP &middot; update_row</span></div>
+    <div class="out"><span class="out-l">Output &rarr;</span><span class="out-t">&#128197; Schedule sheet</span><span class="out-l">+</span><span class="out-t">&#127908; Instagram Reel live</span></div>
+  </div>
+  <div class="conn"><div class="cl" style="background:rgba(255,255,255,.05);height:34px;"></div></div>
+  <div class="wk">&#9200; Separate Trigger &middot; Every 7 Days (Independent Heartbeat)</div>
+  <div class="conn"><div class="cl" style="background:rgba(217,119,6,.35)"></div><div class="ca" style="border-top:7px solid #d97706"></div></div>
+  <div class="card a4">
+    <div class="ch"><div class="badge">Agent 4</div><div class="ctitle">&#128202; Evaluator</div><div class="ctrig">Heartbeat &middot; 10080 min</div></div>
+    <div class="steps">
+      <div class="step"><div class="snum">1</div><div><div class="slabel">Fetch All Posted IDs</div><div class="sdesc">Read "Schedule" tab via Venn MCP &rarr; filter status = "posted". Collect all post_ids as the list for analytics lookup.</div></div></div>
+      <div class="step"><div class="snum">2</div><div><div class="slabel">Pull Instagram Insights</div><div class="sdesc">For each post_id &rarr; GET /{media-id}/insights via Meta Graph API (shell). Metrics: impressions, reach, likes, comments, shares, saved, plays (Reels).</div></div></div>
+      <div class="step"><div class="snum">3</div><div><div class="slabel">Calculate Engagement Rate</div><div class="sdesc">engagement_rate = (likes + comments + shares + saved) / reach &times; 100. Rank all posts highest to lowest. Tag best and worst performer.</div></div></div>
+      <div class="step"><div class="snum">4</div><div><div class="slabel">Generate AI Analysis via Gemma 4</div><div class="sdesc">Send ranked data to Gemma 4: "Analisis kenapa post terbaik perform dan terburuk tidak &mdash; lihat dari: hook type (loss aversion/fear), waktu posting, relevansi topik AI."</div></div></div>
+      <div class="step"><div class="snum">5</div><div><div class="slabel">Write Report to Sheets &amp; Drive</div><div class="sdesc">Insert all metrics rows to "Analytics" tab via Venn MCP. Save full analysis as .md report to Google Drive via Venn MCP for client review.</div></div></div>
+    </div>
+    <div class="tools"><span class="tp">Venn MCP &middot; read_rows</span><span class="tp hl">IG Insights API (shell)</span><span class="tp hl">Gemma 4 via Ollama Cloud</span><span class="tp">Venn MCP &middot; create_row</span><span class="tp">Venn MCP &middot; upload_file</span></div>
+    <div class="out"><span class="out-l">Output &rarr;</span><span class="out-t">&#128202; Analytics sheet</span><span class="out-l">+</span><span class="out-t">&#128203; Analysis Report (Drive)</span></div>
+  </div>
+</div>
+<footer>unlockai.id &nbsp;&middot;&nbsp; OpenClaw Agentic System &nbsp;&middot;&nbsp; AWS EC2 + Venn AI MCP + Ollama Gemma 4</footer>
+</body>
+</html>
